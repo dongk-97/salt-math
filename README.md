@@ -1,25 +1,28 @@
-# SALT Math · SALT Vision Table 소개 사이트
+# SALT Math · SALT Vision Table
 
-Salt Church가 여는 고등학생 무료 수학 스터디(SALT Math)와 진로 저녁 식탁(SALT Vision Table) 소개 사이트입니다.
+Website for **SALT Math**, a free math study group for high school students, and **SALT Vision Table**, a monthly career dinner where students meet mentors from different fields. Both are run by Salt Church (Korea Baptist Convention) in Bundang, Seongnam.
 
-## 파일 구성
+Live site: https://dongk-97.github.io/salt-math/
 
-- `index.html`: SALT Math 페이지 (첫 화면)
-- `table.html`: SALT Vision Table 페이지
-- `images/profile.webp`: 코치 사진
-- `images/favicon.svg`: 브라우저 탭 아이콘
+## Files
 
-## GitHub Pages로 공개하기
+- `index.html`: SALT Math page (home)
+- `table.html`: SALT Vision Table page
+- `images/profile.webp`: coach photo
+- `images/favicon.svg`: browser tab icon (SALT symbol)
 
-1. GitHub에서 새 저장소를 만듭니다. (Public, 예: `salt-math`)
-2. 저장소 화면에서 **Add file → Upload files**를 누르고, 이 폴더 안의 파일과 `images` 폴더를 통째로 끌어다 놓은 뒤 **Commit changes**를 누릅니다.
-3. **Settings → Pages**에서 Source를 **Deploy from a branch**, Branch를 **main / (root)**로 정하고 **Save**를 누릅니다.
-4. 몇 분 뒤 `https://아이디.github.io/salt-math/` 주소로 열립니다.
+## Editing
 
-## 아직 채워야 할 곳
+The site is plain HTML with no build step. Open a file on GitHub, click the pencil icon, edit, and commit. GitHub Pages republishes the site within a few minutes.
 
-사이트에서 노란 칸으로 표시된 곳입니다. GitHub에서 파일을 열고 연필(Edit) 아이콘을 누른 뒤, 아래 글자를 검색해 바꾸면 됩니다.
+## Publishing
 
-- `index.html`: `[날짜]` (첫 스터디 날짜), `[채널 이름]` (카카오톡 채널)
-- `table.html`: `[요일·시간]`, `[날짜]` (첫 테이블 날짜), `[채널 이름]`
-- 두 파일 모두: '참여 신청하기', '카톡으로 문의하기', '카카오톡 채널 문의' 버튼의 `href="#apply"`를 구글폼 주소와 카카오톡 채널 주소로 바꿉니다. 링크를 연결한 뒤에는 "신청서(구글폼)와 카카오톡 채널 링크를 연결해 주세요" 문장을 지웁니다.
+Settings → Pages → Source: **Deploy from a branch** → Branch: **main** / **(root)** → Save.
+
+## Still to fill in
+
+Placeholders are shown in square brackets and highlighted in yellow on the site.
+
+- `index.html`: first study date `[날짜]`, KakaoTalk channel name `[채널 이름]`
+- `table.html`: day and time `[요일·시간]`, first table date `[날짜]`, KakaoTalk channel name `[채널 이름]`
+- Both pages: the sign-up and contact buttons still point to `#apply`. Replace them with the Google Form and KakaoTalk channel links, then remove the note asking for those links.
