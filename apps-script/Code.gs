@@ -238,16 +238,27 @@ function doPost(e) {
 
 // 매주 토요일 밤 9시: 다음 날 참석 명단
 function sendWeeklySummary() {
-  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  if (!to) return;
   var d = upcomingSundayISO_();
   if (d < FIRST_STUDY) return;
+  sendSummary_(d, '');
+}
+
+// 알림 메일이 잘 오는지 볼 때 편집기에서 실행해요. 다가오는 스터디의 명단 메일을 미리 보내요.
+function sendTestEmail() {
+  var d = upcomingSundayISO_();
+  if (d < FIRST_STUDY) d = FIRST_STUDY;
+  sendSummary_(d, '[테스트] ');
+}
+
+function sendSummary_(d, prefix) {
+  var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
+  if (!to) return;
   var ss = ss_();
   var label = korDate_(d);
   var off = offMap_(ss);
 
   if (off.hasOwnProperty(d)) {
-    notify_(to, '[SALT Math] ' + label + '은 쉬는 날이에요',
+    notify_(to, prefix + '[SALT Math] ' + label + '은 쉬는 날이에요',
       label + '은 \'쉬는 날\' 탭에 쉬는 날로 적혀 있어요' + (off[d] ? ' (' + off[d] + ')' : '') + '.\n' +
       '사이트에서도 이 날은 참석 날짜에서 빠지고 쉬는 날로 안내되고 있어요.\n\n' +
       '관리 시트: ' + ss.getUrl());
@@ -264,7 +275,7 @@ function sendWeeklySummary() {
     '\n\n지난 7일 동안 새로 참여 신청한 학생: ' + fresh + '명' +
     '\n괄호 안은 연락처 뒷자리예요.' +
     '\n\n관리 시트: ' + ss.getUrl();
-  notify_(to, '[SALT Math] ' + label + ' 참석 예정 ' + people.length + '명', body);
+  notify_(to, prefix + '[SALT Math] ' + label + ' 참석 예정 ' + people.length + '명', body);
 }
 
 // 구글폼으로 새 참여 신청이 들어왔을 때
