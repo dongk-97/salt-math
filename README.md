@@ -42,6 +42,7 @@ Everything is managed from the Google Sheet "SALT Math 신청·참석 관리" in
 
 Placeholders are shown in square brackets and highlighted in yellow on the site.
 
-- `index.html`: KakaoTalk channel name `[채널 이름]`
-- `table.html`: day and time `[요일·시간]`, first table date `[날짜]`, KakaoTalk channel name `[채널 이름]`
-- Both pages: the KakaoTalk contact buttons still point to `#apply`. Replace them with the channel link, then remove the note asking for it. SALT Vision Table sign-up also still points to `#apply`.
+- `table.html`: day and time `[요일·시간]`, first table date `[날짜]`
+- `table.html`: SALT Vision Table sign-up buttons still point to `#apply`. Replace them with the sign-up form link, then remove the note asking for it.
+
+KakaoTalk channel: https://pf.kakao.com/_xecGeX (contact buttons open the 1:1 chat at `/chat`).
