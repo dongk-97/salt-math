@@ -8,6 +8,12 @@
 <meta property="og:title" content="SALT Math · Salt Church 고등학생 무료 수학 스터디">
 <meta property="og:description" content="Salt Church가 여는 분당 고등학생 무료 수학 스터디예요. 매주 일요일 오후 4시, 수학 질문부터 공부 방법까지 함께해요.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://dongk-97.github.io/salt-math/">
+<meta property="og:image" content="https://dongk-97.github.io/salt-math/images/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gowun+Batang:wght@400;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -15,6 +21,11 @@ body{margin:0;background:#F6F8FB}
 *,*::before,*::after{box-sizing:border-box}
 a{color:#2448C8}a:hover{color:#1A3596}
 html{scroll-behavior:smooth}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:#EEF1F7}
+.seg label{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;color:#4A5168;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg label:has(input:checked){background:#FFFFFF;color:#14182B;box-shadow:0 1px 4px rgba(20,24,43,.14)}
+.seg label:has(input:focus-visible){outline:2px solid #2448C8;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -168,6 +179,36 @@ html{scroll-behavior:smooth}
 </div>
 </section>
 
+<section id="stories" hidden style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 0">
+<p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; color: #2448C8">후기 · 사진</p>
+<h2 style="margin: 8px 0 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.3">SALT Math의 일요일</h2>
+<p style="margin: 12px 0 0; font-size: 17px; color: #4A5168; max-width: 40em">함께 공부한 시간을 조금씩 나눠요. 후기와 사진은 본인과 보호자에게 동의를 받은 것만 올려요.</p>
+<div id="stories-photos" style="margin-top: 28px; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px">
+<figure style="margin: 0; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 18px; overflow: hidden">
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23E9EDF5'/><path d='M140 200l40-52 28 34 22-26 50 44z' fill='%23C9D0DE'/><circle cx='250' cy='118' r='16' fill='%23C9D0DE'/></svg>" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #E9EDF5">
+<figcaption style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">[사진 설명이 들어갈 자리예요]</span><span style="font-size: 14px; color: #4A5168">2027. 1. 10.</span></figcaption>
+</figure>
+<figure style="margin: 0; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 18px; overflow: hidden">
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23E9EDF5'/><path d='M140 200l40-52 28 34 22-26 50 44z' fill='%23C9D0DE'/><circle cx='250' cy='118' r='16' fill='%23C9D0DE'/></svg>" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #E9EDF5">
+<figcaption style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">[사진 설명이 들어갈 자리예요]</span><span style="font-size: 14px; color: #4A5168">2027. 1. 10.</span></figcaption>
+</figure>
+<figure style="margin: 0; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 18px; overflow: hidden">
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><rect width='400' height='300' fill='%23E9EDF5'/><path d='M140 200l40-52 28 34 22-26 50 44z' fill='%23C9D0DE'/><circle cx='250' cy='118' r='16' fill='%23C9D0DE'/></svg>" alt="" style="display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #E9EDF5">
+<figcaption style="padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 500">[사진 설명이 들어갈 자리예요]</span><span style="font-size: 14px; color: #4A5168">2027. 1. 10.</span></figcaption>
+</figure>
+</div>
+<div id="stories-reviews" style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 16px">
+<figure style="flex: 1 1 320px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 18px; padding: 24px 28px">
+<blockquote style="margin: 0; font-size: 17px; line-height: 1.75">“[학생 후기가 들어갈 자리예요]”</blockquote>
+<figcaption style="margin-top: 12px; font-size: 14px; color: #4A5168">고2 김○○ · 2027. 1. 10.</figcaption>
+</figure>
+<figure style="flex: 1 1 320px; min-width: 0; margin: 0; background: #FFFFFF; border: 1px solid #DDE2EC; border-radius: 18px; padding: 24px 28px">
+<blockquote style="margin: 0; font-size: 17px; line-height: 1.75">“[학생 후기가 들어갈 자리예요]”</blockquote>
+<figcaption style="margin-top: 12px; font-size: 14px; color: #4A5168">고2 김○○ · 2027. 1. 10.</figcaption>
+</figure>
+</div>
+</section>
+
 <section id="info" style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 56px">
 <p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; color: #2448C8">05 · 참여 안내</p>
 <h2 style="margin: 8px 0 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.3">이렇게 참여하면 돼요.</h2>
@@ -195,14 +236,26 @@ html{scroll-behavior:smooth}
 <p style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 14px; font-weight: 600; color: #2448C8">이번 주 참석 알리기</p>
 <h2 style="margin: 8px 0 0; font-size: clamp(24px, 3vw, 32px); line-height: 1.35">오는 날을 미리 알려 주세요.</h2>
 <p style="margin: 12px 0 0; font-size: 16px; color: #4A5168">정원은 없어요. 자리와 간식을 넉넉히 준비할 수 있도록 올 날짜만 골라 주세요. 처음 오는 친구는 먼저 참여 신청을 한 번 해 주세요.</p>
+<p style="margin: 12px 0 0; font-size: 16px; color: #4A5168">알린 날에 못 오게 되면 '못 가게 됐어요'를 골라 취소해 주세요.</p>
 </div>
 <div id="attend-form" style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
-<div style="display: flex; flex-direction: column; gap: 6px">
+<div class="seg" role="radiogroup" aria-label="알릴 내용" style="align-self: flex-start">
+<label><input type="radio" name="attend-mode" value="attend" checked>올 거예요</label>
+<label><input type="radio" name="attend-mode" value="cancel">못 가게 됐어요</label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 12px 16px">
+<div style="flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
 <label for="attend-name" style="font-size: 15px; font-weight: 600">이름</label>
 <input id="attend-name" type="text" maxlength="40" autocomplete="name" placeholder="신청할 때 쓴 이름" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #C9D0DE; border-radius: 12px; min-height: 48px; background: #FFFFFF; color: #14182B">
 </div>
+<div style="flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<label for="attend-tail" style="font-size: 15px; font-weight: 600">연락처 뒷자리 4자리</label>
+<input id="attend-tail" type="text" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" placeholder="예) 1234" aria-describedby="attend-tail-help" style="font: inherit; font-size: 16px; padding: 12px 14px; border: 1px solid #C9D0DE; border-radius: 12px; min-height: 48px; background: #FFFFFF; color: #14182B">
+</div>
+<p id="attend-tail-help" style="flex: 1 1 100%; margin: 0; font-size: 14px; color: #4A5168">이름이 같은 친구와 구분하려고 받아요. 참여 신청 때 적은 학생 연락처의 뒷자리를 적어 주세요.</p>
+</div>
 <fieldset style="border: 0; margin: 0; padding: 0; min-width: 0">
-<legend style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px">올 날짜 (여러 개 고를 수 있어요)</legend>
+<legend id="attend-legend" style="font-size: 15px; font-weight: 600; padding: 0; margin-bottom: 8px">올 날짜 (여러 개 고를 수 있어요)</legend>
 <div id="attend-dates" style="display: flex; flex-wrap: wrap; gap: 8px">
 <label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #C9D0DE; border-radius: 999px; font-size: 15px; cursor: pointer; background: #FFFFFF"><input type="checkbox" value="2027-01-03" style="width: 18px; height: 18px; margin: 0; accent-color: #2448C8">1월 3일 (일)</label>
 <label style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1px solid #C9D0DE; border-radius: 999px; font-size: 15px; cursor: pointer; background: #FFFFFF"><input type="checkbox" value="2027-01-10" style="width: 18px; height: 18px; margin: 0; accent-color: #2448C8">1월 10일 (일)</label>
@@ -301,53 +354,203 @@ html{scroll-behavior:smooth}
 <script>
 (function () {
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwJKxcxhVkl6ZcD8ZYe_Vza1Eoq9fuGozGZmLs3TL9snGxFYMQ3urTpIGd-IWDola8F/exec';
-  var FIRST_STUDY = '2027-01-03'; // 이 날짜 이전에는 이 날짜부터 보여 줘요
+  var FIRST_STUDY = '2027-01-03'; // 이 날짜 전에는 이 날짜부터 보여 줘요
+  var DAY = 86400000;
+
   var box = document.getElementById('attend-dates');
   var btn = document.getElementById('attend-submit');
   var nameEl = document.getElementById('attend-name');
+  var tailEl = document.getElementById('attend-tail');
   var msg = document.getElementById('attend-msg');
-  if (!box || !btn || !nameEl) return;
+  var legend = document.getElementById('attend-legend');
+  if (!box || !btn || !nameEl || !tailEl) return;
 
-  var DAY = 86400000;
-  var now = new Date(Date.now() + 9 * 3600000); // 한국 시간
-  var start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  // ---------- 날짜 계산 (한국 시간) ----------
+  var now = new Date(Date.now() + 9 * 3600000);
+  var today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  var start = today;
   var first = new Date(FIRST_STUDY + 'T00:00:00Z');
   if (start < first) start = first;
   while (start.getUTCDay() !== 0) start = new Date(start.getTime() + DAY);
-  if (now.getUTCDay() === 0 && now.getUTCHours() >= 18 && start.getTime() === Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())) {
+  if (now.getUTCDay() === 0 && now.getUTCHours() >= 18 && start.getTime() === today.getTime()) {
     start = new Date(start.getTime() + 7 * DAY); // 일요일 저녁 6시 이후에는 다음 주부터
   }
+  var iso = function (d) { return d.toISOString().slice(0, 10); };
+  var kor = function (s) { var p = s.split('-'); return (+p[1]) + '월 ' + (+p[2]) + '일'; };
+  var sundays = [];
+  for (var i = 0; i < 16; i++) sundays.push(iso(new Date(start.getTime() + i * 7 * DAY)));
 
-  var tpl = box.querySelector('label');
-  box.innerHTML = '';
-  for (var i = 0; i < 4; i++) {
-    var d = new Date(start.getTime() + i * 7 * DAY);
-    var label = tpl.cloneNode(true);
-    var cb = label.querySelector('input');
-    cb.value = d.toISOString().slice(0, 10);
-    cb.checked = false;
-    label.lastChild.textContent = (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (일)';
-    box.appendChild(label);
+  var off = {}; // 'YYYY-MM-DD' -> 이유
+  var tpl = box.querySelector('label').cloneNode(true);
+  var offNote = document.createElement('p');
+  offNote.style.cssText = 'margin: 10px 0 0; font-size: 15px; color: #4A5168';
+  box.parentNode.appendChild(offNote);
+
+  function renderDates() {
+    var keep = {};
+    var checked = box.querySelectorAll('input:checked');
+    for (var j = 0; j < checked.length; j++) keep[checked[j].value] = true;
+    var open = sundays.filter(function (d) { return !off.hasOwnProperty(d); }).slice(0, 4);
+    box.innerHTML = '';
+    open.forEach(function (d) {
+      var label = tpl.cloneNode(true);
+      var cb = label.querySelector('input');
+      cb.value = d;
+      cb.checked = !!keep[d];
+      label.lastChild.textContent = kor(d) + ' (일)';
+      box.appendChild(label);
+    });
+    var last = open[open.length - 1];
+    var skipped = sundays.filter(function (d) { return off.hasOwnProperty(d) && d <= last; });
+    offNote.textContent = skipped.length
+      ? '쉬는 날: ' + skipped.map(function (d) { return kor(d) + (off[d] ? ' (' + off[d] + ')' : ''); }).join(', ')
+      : '';
+    offNote.style.display = skipped.length ? '' : 'none';
+  }
+  renderDates();
+
+  // ---------- 이번 주가 쉬는 날이면 맨 위에 안내 ----------
+  function showOffBanner() {
+    var d = sundays[0];
+    if (!off.hasOwnProperty(d)) return;
+    if (new Date(d + 'T00:00:00Z') - today > 7 * DAY) return; // 이번 주가 아니면 띄우지 않아요
+    var next = sundays.filter(function (x) { return !off.hasOwnProperty(x); })[0];
+    var bar = document.createElement('div');
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'background: #FFE066; color: #14182B; font-size: 16px; font-weight: 600; text-align: center; padding: 12px 24px; line-height: 1.5';
+    bar.textContent = '이번 주 일요일(' + kor(d) + ')은 스터디를 쉬어요' + (off[d] ? '(' + off[d] + ')' : '') + '.' +
+      (next ? ' 다음 스터디는 ' + kor(next) + '이에요.' : '');
+    var header = document.querySelector('header');
+    if (header && header.parentNode) header.parentNode.insertBefore(bar, header.nextSibling);
+  }
+
+  // ---------- 후기·사진 ----------
+  function fmtDate(s) { if (!s) return ''; var p = s.split('-'); return p[0] + '. ' + (+p[1]) + '. ' + (+p[2]) + '.'; }
+  function renderStories(stories) {
+    var sec = document.getElementById('stories');
+    var photoBox = document.getElementById('stories-photos');
+    var reviewBox = document.getElementById('stories-reviews');
+    if (!sec || !photoBox || !reviewBox) return;
+    var photoDisp = photoBox.style.display, reviewDisp = reviewBox.style.display;
+    var photoTpl = photoBox.querySelector('figure');
+    var reviewTpl = reviewBox.querySelector('figure');
+    photoBox.innerHTML = '';
+    reviewBox.innerHTML = '';
+    var photos = stories.filter(function (s) { return s.photo; }).slice(0, 9);
+    var reviews = stories.filter(function (s) { return !s.photo && s.text; }).slice(0, 6);
+    photos.forEach(function (s) {
+      var f = photoTpl.cloneNode(true);
+      var img = f.querySelector('img');
+      img.src = s.photo;
+      img.alt = s.text || 'SALT Math 스터디 사진';
+      img.loading = 'lazy';
+      img.onerror = function () { f.remove(); if (!photoBox.children.length) photoBox.style.display = 'none'; };
+      var spans = f.querySelectorAll('figcaption span');
+      spans[0].textContent = s.text;
+      spans[0].style.display = s.text ? '' : 'none';
+      spans[1].textContent = [s.by, fmtDate(s.date)].filter(Boolean).join(' · ');
+      photoBox.appendChild(f);
+    });
+    reviews.forEach(function (s) {
+      var f = reviewTpl.cloneNode(true);
+      f.querySelector('blockquote').textContent = '“' + s.text + '”';
+      f.querySelector('figcaption').textContent = [s.by, fmtDate(s.date)].filter(Boolean).join(' · ');
+      f.querySelector('figcaption').style.display = s.by || s.date ? '' : 'none';
+      reviewBox.appendChild(f);
+    });
+    photoBox.style.display = photos.length ? photoDisp : 'none';
+    reviewBox.style.display = reviews.length ? reviewDisp : 'none';
+    if (photos.length || reviews.length) sec.hidden = false;
+  }
+
+  // ---------- 시트에서 쉬는 날·후기 불러오기 ----------
+  fetch(ENDPOINT)
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      if (!data || !data.ok) return;
+      (data.offDates || []).forEach(function (o) { off[o.date] = o.reason || ''; });
+      renderDates();
+      showOffBanner();
+      renderStories(data.stories || []);
+    })
+    .catch(function () {});
+
+  // ---------- 올 거예요 / 못 가게 됐어요 ----------
+  var modeEls = document.querySelectorAll('input[name="attend-mode"]');
+  var btnBg = btn.style.background;
+  function mode() {
+    for (var k = 0; k < modeEls.length; k++) if (modeEls[k].checked) return modeEls[k].value;
+    return 'attend';
+  }
+  function syncMode() {
+    var cancel = mode() === 'cancel';
+    if (legend) legend.textContent = cancel ? '못 오게 된 날짜' : '올 날짜 (여러 개 고를 수 있어요)';
+    btn.textContent = cancel ? '취소하기' : '보내기';
+    btn.style.background = cancel ? '#14182B' : btnBg;
+    msg.textContent = '';
+  }
+  for (var m = 0; m < modeEls.length; m++) modeEls[m].addEventListener('change', syncMode);
+
+  try {
+    var saved = JSON.parse(localStorage.getItem('saltAttend') || 'null');
+    if (saved) { nameEl.value = saved.name || ''; tailEl.value = saved.tail || ''; }
+  } catch (e) {}
+  tailEl.addEventListener('input', function () {
+    var v = tailEl.value.replace(/\D/g, '');
+    tailEl.value = v.length > 4 ? v.slice(-4) : v; // 전체 번호를 붙여 넣으면 뒤 4자리만 남겨요
+  });
+
+  function list(a) { return a.map(kor).join(', '); }
+  function describe(res, action) {
+    if (!res || !res.ok) return '이름, 연락처 뒷자리, 날짜를 다시 확인해 주세요.';
+    if (action === 'cancel') {
+      return res.removed && res.removed.length
+        ? '알려 줘서 고마워요. ' + list(res.removed) + ' 참석을 취소했어요.'
+        : '취소할 참석 기록을 찾지 못했어요. 이름과 연락처 뒷자리를 다시 확인해 주세요.';
+    }
+    var parts = [];
+    if (res.added && res.added.length) parts.push('고마워요! ' + list(res.added) + '에 오는 걸로 알려 뒀어요.');
+    if (res.already && res.already.length) parts.push(list(res.already) + '은 이미 알려 줬어요.');
+    if (res.off && res.off.length) parts.push(list(res.off) + '은 쉬는 날이에요.');
+    if (res.past && res.past.length) parts.push('지난 날짜는 빼고 알렸어요.');
+    return parts.join(' ') || '이미 알려 줬어요.';
   }
 
   btn.addEventListener('click', function () {
-    var name = nameEl.value.trim();
+    var action = mode();
+    var name = nameEl.value.replace(/\s+/g, '');
+    var tail = tailEl.value.replace(/\D/g, '');
     var boxes = box.querySelectorAll('input:checked');
     var dates = [];
     for (var j = 0; j < boxes.length; j++) dates.push(boxes[j].value);
     if (!name) { msg.textContent = '이름을 적어 주세요.'; nameEl.focus(); return; }
-    if (!dates.length) { msg.textContent = '올 날짜를 하나 이상 골라 주세요.'; return; }
+    if (tail.length !== 4) { msg.textContent = '연락처 뒷자리 4자리를 숫자로 적어 주세요.'; tailEl.focus(); return; }
+    if (!dates.length) { msg.textContent = action === 'cancel' ? '취소할 날짜를 하나 이상 골라 주세요.' : '올 날짜를 하나 이상 골라 주세요.'; return; }
+
     btn.disabled = true;
     msg.textContent = '보내는 중이에요…';
     var body = new URLSearchParams();
+    body.append('action', action);
     body.append('name', name);
+    body.append('tail', tail);
     body.append('dates', dates.join(','));
-    fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: body })
-      .then(function () {
-        msg.textContent = '고마워요! 고른 날짜에 오는 걸로 알려 뒀어요.';
-        for (var k = 0; k < boxes.length; k++) boxes[k].checked = false;
+    var done = function (text) {
+      msg.textContent = text;
+      for (var k = 0; k < boxes.length; k++) boxes[k].checked = false;
+      try { localStorage.setItem('saltAttend', JSON.stringify({ name: name, tail: tail })); } catch (e) {}
+    };
+    fetch(ENDPOINT, { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res && res.ok) done(describe(res, action));
+        else msg.textContent = describe(res, action);
       })
-      .catch(function () { msg.textContent = '보내지 못했어요. 잠시 후 다시 시도해 주세요.'; })
+      .catch(function () {
+        // 응답을 읽지 못한 경우: 같은 내용을 다시 보내도 중복으로 기록되지 않아요
+        return fetch(ENDPOINT, { method: 'POST', mode: 'no-cors', body: body })
+          .then(function () { done(action === 'cancel' ? '취소를 알렸어요. 고마워요.' : '고마워요! 고른 날짜에 오는 걸로 알려 뒀어요.'); })
+          .catch(function () { msg.textContent = '보내지 못했어요. 잠시 후 다시 시도해 주세요.'; });
+      })
       .then(function () { btn.disabled = false; });
   });
 })();
