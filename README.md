@@ -35,13 +35,13 @@ Everything is managed from the Google Sheet "SALT Math 신청·참석 관리" in
 | 기록 | Log of every attendance and cancellation request |
 
 - **Attendance:** students enter their name and the last four digits of their phone number, so two students with the same name stay separate. Sending the same date twice is counted once, and "못 가게 됐어요" cancels a date.
-- **Email alerts:** every Saturday around 9 pm (Korea time) the address in the script property `NOTIFY_EMAIL` (Project Settings → Script Properties; separate several with commas) gets the next day's attendance list, starting with the first study. A new form sign-up also sends an email with the answers.
+- **Email alerts:** every Saturday around 9 pm (Korea time) the address in the script property `NOTIFY_EMAIL` (Project Settings → Script Properties; separate several with commas) gets the next day's attendance list, starting with the first study (2027-01-10). A new form sign-up also sends an email with the answers.
 - **Updating the script:** paste `apps-script/Code.gs` into the Apps Script project, run `upgrade` once if new tabs or triggers were added, then Deploy → Manage deployments → edit → New version, so the URL stays the same.
 
 ## Still to fill in
 
 Placeholders are shown in square brackets and highlighted in yellow on the site.
 
-- `index.html`: first study date `[날짜]`, KakaoTalk channel name `[채널 이름]`
+- `index.html`: KakaoTalk channel name `[채널 이름]`
 - `table.html`: day and time `[요일·시간]`, first table date `[날짜]`, KakaoTalk channel name `[채널 이름]`
 - Both pages: the KakaoTalk contact buttons still point to `#apply`. Replace them with the channel link, then remove the note asking for it. SALT Vision Table sign-up also still points to `#apply`.

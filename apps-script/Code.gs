@@ -4,7 +4,7 @@
 // 웹 앱으로 배포하면 사이트의 '이번 주 참석 알리기'와 '쉬는 날·후기·사진'이 이 시트와 연결돼요.
 
 var TZ = 'Asia/Seoul';
-var FIRST_STUDY = '2027-01-03'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
+var FIRST_STUDY = '2027-01-10'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
 var SHEETS = { att: '참석', sum: '날짜별 인원', off: '쉬는 날', story: '후기·사진', log: '기록' };
 var SUM_FORMULA = '=IFERROR(QUERY(\'참석\'!A:D,"select D, count(B) where D is not null group by D order by D label D \'날짜\', count(B) \'인원\'",1),"아직 응답이 없어요")';
 
@@ -217,7 +217,7 @@ function doPost(e) {
         var now = new Date();
         var safe = safe_(name);
         att.getRange(att.getLastRow() + 1, 1, res.added.length, 4)
-          .setValues(res.added.map(function (d) { return [now, safe, tail, d]; }));
+          .setValues(res.added.map(function (d) { return [now, safe, "'" + tail, d]; })); // ' 를 붙여 0으로 시작해도 글자로 저장
       }
     } else {
       var want = {};
@@ -356,7 +356,7 @@ function log_(ss, action, name, tail, dates, res) {
     ? ['추가 ' + k(res.added), '이미 ' + k(res.already), '쉬는 날 ' + k(res.off), '지난 날 ' + k(res.past)]
         .filter(function (s) { return !/ $/.test(s); }).join(' / ')
     : (res.removed.length ? '취소 ' + k(res.removed) : '취소할 기록 없음');
-  lg.appendRow([new Date(), action === 'attend' ? '참석' : '취소', safe_(name), tail, dates.join(', '), result]);
+  lg.appendRow([new Date(), action === 'attend' ? '참석' : '취소', safe_(name), "'" + tail, dates.join(', '), result]);
 }
 
 function photoUrl_(link) {
