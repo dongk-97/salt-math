@@ -133,7 +133,8 @@ function upgrade() {
   }
 
   // 알림 받을 메일과 트리거
-  props.setProperty('NOTIFY_EMAIL', Session.getEffectiveUser().getEmail());
+  // 받는 주소는 프로젝트 설정 > 스크립트 속성의 NOTIFY_EMAIL (여러 개는 쉼표로). 비어 있을 때만 내 구글 메일로 채워요.
+  if (!props.getProperty('NOTIFY_EMAIL')) props.setProperty('NOTIFY_EMAIL', Session.getEffectiveUser().getEmail());
   ScriptApp.getProjectTriggers().forEach(function (t) {
     var f = t.getHandlerFunction();
     if (f === 'sendWeeklySummary' || f === 'onFormSubmitNotify') ScriptApp.deleteTrigger(t);
