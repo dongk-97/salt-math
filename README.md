@@ -40,9 +40,6 @@ Everything is managed from the Google Sheet "SALT Math 신청·참석 관리" in
 
 ## Still to fill in
 
-Placeholders are shown in square brackets and highlighted in yellow on the site.
-
-- `table.html`: day and time `[요일·시간]`, first table date `[날짜]`
-- `table.html`: SALT Vision Table sign-up buttons still point to `#apply`. Replace them with the sign-up form link, then remove the note asking for it.
+- SALT Vision Table is marked as in preparation (notice bar, "준비 중" chip, "현재" row, FAQ). Its buttons point to the KakaoTalk channel for now. Once the date and sign-up form are set, update `table.html` (day and time, first table date, sign-up buttons) and the Vision Table band on `index.html`.
 
 KakaoTalk channel: https://pf.kakao.com/_xecGeX (contact buttons open the 1:1 chat at `/chat`).
