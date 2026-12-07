@@ -4,7 +4,7 @@
 // 웹 앱으로 배포하면 사이트의 '이번 주 참석 알리기'와 '쉬는 날·후기·사진'이 이 시트와 연결돼요.
 
 var TZ = 'Asia/Seoul';
-var FIRST_STUDY = '2027-01-10'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
+var FIRST_STUDY = '2027-01-03'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
 var SHEETS = { att: '참석', sum: '날짜별 인원', off: '쉬는 날', story: '후기·사진', log: '기록' };
 var SUM_FORMULA = '=IFERROR(QUERY(\'참석\'!A:D,"select D, count(B) where D is not null group by D order by D label D \'날짜\', count(B) \'인원\'",1),"아직 응답이 없어요")';
 

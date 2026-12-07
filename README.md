@@ -35,7 +35,7 @@ Everything is managed from the Google Sheet "SALT Math 신청·참석 관리" in
 | 기록 | Log of every attendance and cancellation request |
 
 - **Attendance:** students enter their name and the last four digits of their phone number, so two students with the same name stay separate. Sending the same date twice is counted once, and "못 가게 됐어요" cancels a date.
-- **Email alerts:** every Saturday around 9 pm (Korea time) the address in the script property `NOTIFY_EMAIL` (Project Settings → Script Properties; separate several with commas) gets the next day's attendance list, starting with the first study (2027-01-10). A new form sign-up also sends an email with the answers.
+- **Email alerts:** every Saturday around 9 pm (Korea time) the address in the script property `NOTIFY_EMAIL` (Project Settings → Script Properties; separate several with commas) gets the next day's attendance list, starting with the first study (2027-01-03). A new form sign-up also sends an email with the answers.
 - **Updating the script:** paste `apps-script/Code.gs` into the Apps Script project, run `upgrade` once if new tabs or triggers were added, then Deploy → Manage deployments → edit → New version, so the URL stays the same.
 
 ## Still to fill in
