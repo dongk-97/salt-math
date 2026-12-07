@@ -28,7 +28,7 @@ Everything is managed from the Google Sheet "SALT Math 신청·참석 관리" in
 | Sheet tab | What it does |
 | --- | --- |
 | Form responses | One-time sign-up from the "참여 신청하기" Google Form |
-| 참석 | One row per student per Sunday, from "이번 주 참석 알리기" on the site |
+| 참석 | One row per student per Sunday, from "참석 알리기" on the site |
 | 날짜별 인원 | Headcount per date, calculated automatically |
 | 쉬는 날 | Sundays with no study. Add a date and a reason; the site drops that date from the attendance picker and shows a notice at the top in that week |
 | 후기·사진 | Reviews and photos. Only rows with **공개** checked appear on the site; the section stays hidden while nothing is checked. Photos are Google Drive links shared as "anyone with the link" |
