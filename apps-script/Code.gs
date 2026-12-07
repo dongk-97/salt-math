@@ -6,6 +6,13 @@
 var TZ = 'Asia/Seoul';
 var FIRST_STUDY = '2027-01-03'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
 var SHEETS = { att: '참석', sum: '날짜별 인원', off: '쉬는 날', story: '후기·사진', log: '기록' };
+var FORM_DESCRIPTION =
+  '기독교한국침례회 소속 Salt Church가 여는 고등학생 무료 수학 스터디예요. ' +
+  '매주 일요일 오후 4시, 야탑역 근처 Salt Church에서 모여요. ' +
+  '참여비와 정원 없이 누구나 자유롭게 올 수 있어요.\n\n' +
+  '처음 한 번만 신청해 주세요. 오는 날은 사이트의 \'이번 주 참석 알리기\'로 알려 주면 돼요.';
+var QUESTION_TITLE = 'SALT Math에서 어떤 질문을 하고 싶나요?';
+var QUESTION_HELP = '막히는 문제, 헷갈리는 개념, 공부 방법 등 무엇이든 괜찮아요.';
 var SUM_FORMULA = '=IFERROR(QUERY(\'참석\'!A:D,"select D, count(B) where D is not null group by D order by D label D \'날짜\', count(B) \'인원\'",1),"아직 응답이 없어요")';
 
 function setup() {
@@ -24,19 +31,14 @@ function setup() {
   ss.insertSheet(SHEETS.sum);
 
   var form = FormApp.create('SALT Math 참여 신청');
-  form.setDescription(
-    '기독교한국침례회 소속 Salt Church가 여는 고등학생 무료 수학 스터디예요. ' +
-    '매주 일요일 오후 4시, 분당 매화로 Salt Church에서 모여요. ' +
-    '참여비와 정원 없이 누구나 자유롭게 올 수 있어요.\n\n' +
-    '처음 한 번만 신청해 주세요. 오는 날은 사이트의 \'이번 주 참석 알리기\'로 알려 주면 돼요.'
-  );
+  form.setDescription(FORM_DESCRIPTION);
   form.addTextItem().setTitle('학생 이름').setRequired(true);
   form.addTextItem().setTitle('학교').setRequired(true);
   form.addMultipleChoiceItem().setTitle('학년 (2027년 3월 기준)')
     .setChoiceValues(['고1', '고2', '고3']).setRequired(true);
   form.addTextItem().setTitle('학생 연락처').setRequired(true);
   form.addTextItem().setTitle('보호자 연락처').setRequired(true);
-  form.addTextItem().setTitle('지금 공부하고 있는 과목이나 단원');
+  form.addTextItem().setTitle(QUESTION_TITLE).setHelpText(QUESTION_HELP);
   form.addParagraphTextItem().setTitle('SALT Math에 바라는 점이나 궁금한 점');
   form.addMultipleChoiceItem().setTitle('SALT Vision Table(매달 멘토와 저녁)에도 관심 있나요?')
     .setChoiceValues(['관심 있어요', '나중에 생각해 볼게요']);
@@ -145,6 +147,22 @@ function upgrade() {
 
   CacheService.getScriptCache().remove('config');
   Logger.log('업그레이드 완료. 알림 메일: ' + props.getProperty('NOTIFY_EMAIL'));
+}
+
+// 이미 만든 참여 신청 폼의 문구를 지금 코드에 맞게 고쳐요. 여러 번 실행해도 괜찮아요.
+function updateForm() {
+  var form = form_();
+  form.setDescription(FORM_DESCRIPTION);
+  form.getItems().forEach(function (it) {
+    var t = it.getTitle();
+    if (t === '지금 공부하고 있는 과목이나 단원' || t === QUESTION_TITLE) it.setTitle(QUESTION_TITLE).setHelpText(QUESTION_HELP);
+  });
+  Logger.log('폼 문구를 고쳤어요: ' + form.getPublishedUrl());
+}
+
+function form_() {
+  var sh = ss_().getSheets().filter(function (x) { return x.getFormUrl(); })[0];
+  return FormApp.openByUrl(sh.getFormUrl());
 }
 
 // ---------- 웹 앱 ----------
