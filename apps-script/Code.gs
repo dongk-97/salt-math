@@ -160,6 +160,25 @@ function updateForm() {
   Logger.log('폼 문구를 고쳤어요: ' + form.getPublishedUrl());
 }
 
+// 학생 이름이 '테스트'인 참여 신청을 폼 응답과 시트에서 지워요. 테스트한 뒤 정리할 때 실행해요.
+function deleteTestSignups() {
+  var form = form_();
+  var removed = 0;
+  form.getResponses().forEach(function (r) {
+    var isTest = r.getItemResponses().some(function (ir) {
+      return ir.getItem().getTitle() === '학생 이름' && String(ir.getResponse()).trim() === '테스트';
+    });
+    if (isTest) { form.deleteResponse(r.getId()); removed++; }
+  });
+  var sh = ss_().getSheets().filter(function (x) { return x.getFormUrl(); })[0];
+  var col = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].indexOf('학생 이름') + 1;
+  var rows = 0;
+  for (var row = sh.getLastRow(); row >= 2 && col > 0; row--) {
+    if (String(sh.getRange(row, col).getValue()).trim() === '테스트') { sh.deleteRow(row); rows++; }
+  }
+  Logger.log('테스트 신청을 지웠어요. 폼 응답 ' + removed + '건, 시트 ' + rows + '줄');
+}
+
 function form_() {
   var sh = ss_().getSheets().filter(function (x) { return x.getFormUrl(); })[0];
   return FormApp.openByUrl(sh.getFormUrl());
