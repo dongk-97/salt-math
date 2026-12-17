@@ -5,7 +5,7 @@
 
 var TZ = 'Asia/Seoul';
 var FIRST_STUDY = '2027-01-03'; // 이 날짜 전에는 토요일 명단 메일을 보내지 않아요
-var SHEETS = { att: '참석', sum: '날짜별 인원', off: '쉬는 날', story: '후기·사진', log: '기록' };
+var SHEETS = { att: '참석', sum: '날짜별 인원', off: '쉬는 날', story: '후기·사진', log: '기록', glance: '한눈에 보기' };
 var FORM_DESCRIPTION =
   '기독교한국침례회 소속 Salt Church가 여는 고등학생 무료 수학 스터디예요. ' +
   '매주 일요일 오후 4시, 야탑역 근처 Salt Church에서 모여요. ' +
@@ -158,6 +158,42 @@ function updateForm() {
     if (t === '지금 공부하고 있는 과목이나 단원' || t === QUESTION_TITLE) it.setTitle(QUESTION_TITLE).setHelpText(QUESTION_HELP);
   });
   Logger.log('폼 문구를 고쳤어요: ' + form.getPublishedUrl());
+}
+
+// 폰에서 보기 좋은 '한눈에 보기' 탭을 만들어요. 이름·학교·학년·신청 날짜·질문만 최신순으로 보여주고,
+// 새 신청이 들어오면 저절로 채워져요. 여러 번 실행해도 괜찮아요.
+function makeGlanceTab() {
+  var ss = ss_();
+  var src = ss.getSheets().filter(function (x) { return x.getFormUrl(); })[0];
+  var heads = src.getRange(1, 1, 1, src.getLastColumn()).getValues()[0];
+  var cols = [['학생 이름', '이름', 70], ['학교', '학교', 90], ['학년 (2027년 3월 기준)', '학년', 44],
+    ['타임스탬프', '신청 날짜', 88], [QUESTION_TITLE, '하고 싶은 질문', 260]]
+    .map(function (c) { return { at: heads.indexOf(c[0]) + 1, label: c[1], width: c[2] }; })
+    .filter(function (c) { return c.at > 0; });
+  var nameAt = heads.indexOf('학생 이름') + 1, timeAt = heads.indexOf('타임스탬프') + 1;
+
+  var sh = ss.getSheetByName(SHEETS.glance) || ss.insertSheet(SHEETS.glance, 0);
+  sh.clear();
+  sh.getRange(1, 1, 1, cols.length).setValues([cols.map(function (c) { return c.label; })])
+    .setFontWeight('bold').setBackground('#f1f3f4');
+  var lastCol = src.getRange(1, src.getLastColumn()).getA1Notation().replace(/\d+/g, '');
+  var range = "'" + src.getName().replace(/'/g, "''") + "'!A2:" + lastCol;
+  var q = 'select ' + cols.map(function (c) { return 'Col' + c.at; }).join(', ') +
+    ' where Col' + timeAt + ' is not null' + (nameAt > 0 ? ' and Col' + nameAt + " <> '테스트'" : '') +
+    ' order by Col' + timeAt + ' desc';
+  sh.getRange(2, 1).setFormula('=IFERROR(QUERY({' + range + '},"' + q + '",0),"아직 신청이 없어요")');
+
+  var rows = sh.getMaxRows() - 1;
+  cols.forEach(function (c, i) {
+    sh.setColumnWidth(i + 1, c.width);
+    if (c.label === '신청 날짜') sh.getRange(2, i + 1, rows, 1).setNumberFormat('M/d HH:mm');
+  });
+  sh.getRange(2, 1, rows, cols.length).setWrap(true).setVerticalAlignment('top');
+  sh.setFrozenRows(1);
+  sh.setFrozenColumns(1);
+  ss.setActiveSheet(sh);
+  ss.moveActiveSheet(1);
+  Logger.log('한눈에 보기 탭을 만들었어요: ' + ss.getUrl() + '#gid=' + sh.getSheetId());
 }
 
 // 학생 이름이 '테스트'인 참여 신청을 폼 응답과 시트에서 지워요. 테스트한 뒤 정리할 때 실행해요.
