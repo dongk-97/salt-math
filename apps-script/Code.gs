@@ -386,6 +386,16 @@ function onFormSubmitNotify(e) {
     lines.join('\n') + '\n\n관리 시트: ' + sheet.getParent().getUrl());
 }
 
+// 가장 최근 참여 신청의 알림 메일을 다시 보내요. 메일이 안 왔을 때 편집기에서 실행해요.
+function resendLastSignup() {
+  var sh = ss_().getSheets().filter(function (x) { return x.getFormUrl(); })[0];
+  var last = sh.getLastRow();
+  if (last < 2) { Logger.log('아직 참여 신청이 없어요.'); return; }
+  var values = sh.getRange(last, 1, 1, sh.getLastColumn()).getDisplayValues()[0];
+  onFormSubmitNotify({ range: sh.getRange(last, 1, 1, values.length), values: values });
+  Logger.log('다시 보냈어요: ' + PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL'));
+}
+
 // 메일 보내기 (나중에 카카오톡 알림도 여기에 붙일 수 있어요)
 function notify_(to, subject, body) {
   MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'SALT Math 알림' });
