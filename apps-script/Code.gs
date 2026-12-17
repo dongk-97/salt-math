@@ -187,7 +187,9 @@ function form_() {
 // ---------- 웹 앱 ----------
 
 // 사이트가 읽어 가는 정보: 쉬는 날, 공개한 후기·사진
-function doGet() {
+// ?view=stats 로 부르면 위젯용 인원수만 돌려줘요.
+function doGet(e) {
+  if (e && e.parameter && e.parameter.view === 'stats') return text_(stats_());
   var cache = CacheService.getScriptCache();
   var hit = cache.get('config');
   if (hit) return text_(hit);
@@ -216,6 +218,54 @@ function doGet() {
   var out = JSON.stringify({ ok: true, service: 'SALT Math', offDates: offDates, stories: stories });
   cache.put('config', out, 60);
   return text_(out);
+}
+
+// 위젯이 읽어 가는 숫자: 이름·연락처 없이 인원수만
+// signups: 참여 신청 수('테스트' 제외), newSignups7: 지난 7일 신청 수,
+// sundays: 다가오는 일요일 6번의 참석 예정 인원(쉬는 날 표시 포함)
+function stats_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('stats');
+  if (hit) return hit;
+  var ss = ss_();
+  var tz = ss.getSpreadsheetTimeZone();
+  var today = todayISO_();
+
+  var signups = 0, fresh = 0, since = Date.now() - 7 * 86400000;
+  ss.getSheets().forEach(function (sh) {
+    if (!sh.getFormUrl() || sh.getLastRow() < 2) return;
+    var heads = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    var nameCol = heads.indexOf('학생 이름');
+    sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues().forEach(function (v) {
+      if (!(v[0] instanceof Date)) return;
+      if (nameCol >= 0 && String(v[nameCol]).trim() === '테스트') return;
+      signups++;
+      if (v[0].getTime() >= since) fresh++;
+    });
+  });
+
+  var seen = {}, count = {};
+  readAtt_(ss.getSheetByName(SHEETS.att), tz).forEach(function (r) {
+    var k = r.date + '|' + r.name + '|' + r.tail;
+    if (!r.date || seen[k]) return;
+    seen[k] = true;
+    count[r.date] = (count[r.date] || 0) + 1;
+  });
+
+  var off = offMap_(ss);
+  var start = today > FIRST_STUDY ? today : FIRST_STUDY;
+  var t = Date.UTC(+start.slice(0, 4), +start.slice(5, 7) - 1, +start.slice(8, 10));
+  var sundays = [];
+  for (var i = 0; i < 49 && sundays.length < 6; i++, t += 86400000) {
+    var d = new Date(t);
+    if (d.getUTCDay() !== 0) continue;
+    var iso = Utilities.formatDate(d, 'UTC', 'yyyy-MM-dd');
+    sundays.push({ date: iso, count: count[iso] || 0, off: off.hasOwnProperty(iso), reason: off[iso] || '' });
+  }
+
+  var out = JSON.stringify({ ok: true, service: 'SALT Math', today: today, signups: signups, newSignups7: fresh, sundays: sundays });
+  cache.put('stats', out, 60);
+  return out;
 }
 
 // 참석 알리기(action=attend)와 취소(action=cancel)
