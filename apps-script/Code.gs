@@ -299,9 +299,61 @@ function stats_() {
     sundays.push({ date: iso, count: count[iso] || 0, off: off.hasOwnProperty(iso), reason: off[iso] || '' });
   }
 
-  var out = JSON.stringify({ ok: true, service: 'SALT Math', today: today, signups: signups, newSignups7: fresh, sundays: sundays });
+  var out = JSON.stringify({ ok: true, service: 'SALT Math', today: today, signups: signups, newSignups7: fresh, sundays: sundays, visits: visits_() });
   cache.put('stats', out, 60);
   return out;
+}
+
+// ---------- 방문 수 (위젯용) ----------
+// GoatCounter 통계 읽기 토큰은 스크립트 속성 GC_TOKEN에만 두고, 위젯에는 합계 숫자만 보내요.
+// 토큰이 없거나 읽기에 실패하면 null을 보내고, 위젯은 공개 카운터(최대 4시간 늦음)로 대신 보여 줘요.
+var GC_BASE = 'https://saltmath.goatcounter.com/api/v0';
+var GC_SINCE = '2026-12-01T00:00:00Z'; // 홈페이지를 연 달부터 '누적'으로 셈
+
+function visits_() {
+  var token = PropertiesService.getScriptProperties().getProperty('GC_TOKEN');
+  if (!token) return null;
+  try {
+    var now = Date.now();
+    var hour = Math.floor((now - 8 * 86400000) / 3600000) * 3600000;
+    var week = gcGet_(token, '/stats/total', { start: Utilities.formatDate(new Date(hour), 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'") });
+    var whole = gcGet_(token, '/stats/total', { start: GC_SINCE });
+    var days = (week.stats || [])
+      .map(function (s) { return { date: String(s.day || ''), count: Number(s.daily) || 0 }; })
+      .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d.date); })
+      .slice(-7);
+    return { total: Number(whole.total) || 0, days: days };
+  } catch (err) {
+    console.log('방문 수 읽기 실패: ' + (err.gcStatus || '-') + ' ' + (err.gcBody || err.message || err));
+    return null;
+  }
+}
+
+function gcGet_(token, path, params) {
+  var qs = Object.keys(params || {}).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+  var r = UrlFetchApp.fetch(GC_BASE + path + (qs ? '?' + qs : ''), {
+    headers: { Authorization: 'Bearer ' + token },
+    muteHttpExceptions: true,
+    followRedirects: false
+  });
+  var code = r.getResponseCode();
+  if (code !== 200) {
+    var e = new Error('GoatCounter ' + code);
+    e.gcStatus = code;
+    e.gcBody = String(r.getContentText() || '').slice(0, 200);
+    throw e;
+  }
+  return JSON.parse(r.getContentText());
+}
+
+// 편집기에서 한 번 실행해 외부 접속 권한을 허용하고, 토큰이 맞는지 확인해요.
+function authorize() {
+  UrlFetchApp.fetch('https://saltmath.goatcounter.com/', { muteHttpExceptions: true });
+  CacheService.getScriptCache().remove('stats');
+  var token = PropertiesService.getScriptProperties().getProperty('GC_TOKEN');
+  if (!token) { Logger.log('권한 허용 완료. 이제 스크립트 속성에 GC_TOKEN을 넣어 주세요.'); return; }
+  var v = visits_();
+  Logger.log(v ? '방문 수 읽기 성공: 누적 ' + v.total + '회' : '토큰으로 방문 수를 읽지 못했어요. 토큰을 다시 확인해 주세요.');
 }
 
 // 참석 알리기(action=attend)와 취소(action=cancel)
