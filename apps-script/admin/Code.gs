@@ -175,7 +175,7 @@ function gcLoad_(token) {
     max: max,
     refs: bars(refs.stats || [], refName_),
     sizes: bars(sizes.stats || [], sizeName_),
-    pages: bars(hits.hits || [], function (h) { return h.path === '/' ? '홈 (첫 화면)' : String(h.path || ''); })
+    pages: bars(hits.hits || [], function (h) { return /^\/(salt-math\/?)?$/.test(String(h.path || '')) ? '홈 (첫 화면)' : String(h.path || ''); })
   };
 }
 
@@ -183,10 +183,13 @@ function refName_(s) {
   var name = String(s.name || '').trim();
   if (!name || name === '(unknown)') return '직접 방문 (주소 입력·즐겨찾기)';
   if (name === 'offline') return '전단지 QR (offline)';
+  if (name === 'ig') return '인스타그램 (ig)';
   return name;
 }
 
 function sizeName_(s) {
+  var byId = { phone: '휴대폰', largephone: '큰 휴대폰', tablet: '태블릿', desktop: '컴퓨터', desktophd: '큰 모니터', unknown: '알 수 없음' };
+  if (byId[String(s.id || '').toLowerCase()]) return byId[String(s.id).toLowerCase()];
   var name = String(s.name || s.id || '');
   if (/larger than HD/i.test(name)) return '큰 모니터';
   if (/Computer monitors/i.test(name)) return '컴퓨터';
