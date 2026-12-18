@@ -54,7 +54,7 @@ function saveToken(token) {
   token = String(token || '').trim();
   if (!/^[\x21-\x7e]{10,300}$/.test(token)) return { ok: false, msg: '토큰 형식이 맞지 않아요. 복사한 값을 다시 확인해 주세요.' };
   try {
-    gcGet_(token, '/stats/total', { start: hourIso_(Date.now() - 86400000) });
+    gcGet_(token, '/me');   // 토큰이 맞는지만 확인 (응답 내용은 쓰지도 남기지도 않아요)
   } catch (err) {
     // 원인을 실행 기록에 남겨요 (토큰은 남기지 않아요)
     console.log('saveToken 확인 실패: status=' + (err.gcStatus || '-') + ' body=' + (err.gcBody || '') +
@@ -66,7 +66,35 @@ function saveToken(token) {
   }
   PropertiesService.getScriptProperties().setProperty('GC_TOKEN', token);
   CacheService.getScriptCache().remove('gc_visits');
+  try { gcProbe_(token); } catch (e) { console.log('probe 실패: ' + e); }
   return { ok: true };
+}
+
+// 편집기에서 실행: 저장된 토큰으로 통계 API가 어떻게 답하는지 실행 기록에 남겨요 (숫자·경로만, 토큰은 남기지 않아요)
+function gcCheck() {
+  var token = PropertiesService.getScriptProperties().getProperty('GC_TOKEN');
+  if (!token) { console.log('저장된 토큰이 없어요'); return; }
+  gcProbe_(token);
+}
+
+function gcProbe_(token) {
+  var now = Date.now();
+  var tries = [
+    ['/stats/total', {}],
+    ['/stats/total', { start: hourIso_(now - 7 * 86400000) }],
+    ['/stats/total', { start: hourIso_(now - 7 * 86400000), end: hourIso_(now) }],
+    ['/stats/total', { start: GC_SINCE.slice(0, 10) }],
+    ['/stats/hits', {}],
+    ['/stats/toprefs', {}],
+    ['/stats/sizes', {}]
+  ];
+  tries.forEach(function (t) {
+    var qs = Object.keys(t[1]).map(function (k) { return k + '=' + encodeURIComponent(t[1][k]); }).join('&');
+    var r = UrlFetchApp.fetch(GC_BASE + t[0] + (qs ? '?' + qs : ''), {
+      headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true, followRedirects: false
+    });
+    console.log(t[0] + (qs ? '?' + qs : '') + ' -> ' + r.getResponseCode() + ' ' + String(r.getContentText()).slice(0, 160));
+  });
 }
 
 // 처음 한 번: 편집기에서 이 함수를 실행해 '외부 서비스 연결' 권한을 승인해요. GoatCounter 첫 화면만 열어 봐요.
@@ -78,7 +106,7 @@ function authorize() {
 function gcGet_(token, path, params) {
   var qs = Object.keys(params || {}).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
   var r = UrlFetchApp.fetch(GC_BASE + path + (qs ? '?' + qs : ''), {
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + token },
     muteHttpExceptions: true,
     followRedirects: false
   });
@@ -98,12 +126,22 @@ function hourIso_(ms) {
 
 function gcLoad_(token) {
   var now = Date.now();
-  var all = { start: GC_SINCE };
-  var tot = gcGet_(token, '/stats/total', { start: hourIso_(now - 30 * 86400000) });
-  var whole = gcGet_(token, '/stats/total', all);
-  var refs = gcGet_(token, '/stats/toprefs', { start: GC_SINCE, limit: 8 });
-  var sizes = gcGet_(token, '/stats/sizes', { start: GC_SINCE, limit: 6 });
-  var hits = gcGet_(token, '/stats/hits', { start: GC_SINCE, limit: 8 });
+  var firstErr = null, okCount = 0;
+  var get = function (path, params, empty) {   // 한 구역이 실패해도 나머지는 보여 줘요
+    try { var r = gcGet_(token, path, params); okCount++; return r; }
+    catch (err) {
+      if (err.gcStatus === 401 || err.gcStatus === 403) throw err;
+      console.log('gcLoad ' + path + ' 실패: ' + (err.gcStatus || '-') + ' ' + (err.gcBody || err.message || err));
+      firstErr = firstErr || err;
+      return empty;
+    }
+  };
+  var tot = get('/stats/total', { start: hourIso_(now - 30 * 86400000) }, { stats: [] });
+  var whole = get('/stats/total', { start: GC_SINCE }, { total: 0 });
+  var refs = get('/stats/toprefs', { start: GC_SINCE, limit: 8 }, { stats: [] });
+  var sizes = get('/stats/sizes', { start: GC_SINCE, limit: 6 }, { stats: [] });
+  var hits = get('/stats/hits', { start: GC_SINCE, limit: 8 }, { hits: [] });
+  if (!okCount && firstErr) throw firstErr;
 
   // 날짜별 (최근 30일, 첫 방문 전의 빈 날은 빼되 최소 7일은 보여 줘요)
   var days = (tot.stats || []).map(function (s) { return { day: String(s.day || ''), n: Number(s.daily) || 0 }; }).slice(-30);
