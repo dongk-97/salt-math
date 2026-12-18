@@ -457,7 +457,7 @@ function sendSummary_(d, prefix) {
 // 구글폼으로 새 참여 신청이 들어왔을 때
 function onFormSubmitNotify(e) {
   var to = PropertiesService.getScriptProperties().getProperty('NOTIFY_EMAIL');
-  if (!e || !e.range || !e.values) return;
+  if (!to || !e || !e.range || !e.values) return;
   var sheet = e.range.getSheet();
   var heads = sheet.getRange(1, 1, 1, e.values.length).getValues()[0];
   var get = function (title) {
@@ -465,15 +465,6 @@ function onFormSubmitNotify(e) {
     return i < 0 ? '' : String(e.values[i] || '').trim();
   };
   var name = get('학생 이름') || '이름 없음';
-
-  // 폰 알림: 이름·학교·연락처는 넣지 않고 숫자만 보내요
-  CacheService.getScriptCache().remove('stats'); // 위젯도 새 숫자를 바로 받게
-  var total = null;
-  try { total = JSON.parse(stats_()).signups; } catch (err) { console.log('신청 수 세기 실패: ' + err); }
-  push_(name === '테스트' ? 'SALT Math 테스트 신청' : 'SALT Math 새 참여 신청',
-    '새 학생이 참여 신청했어요' + (typeof total === 'number' ? ' · 지금까지 ' + total + '명' : ''), adminUrl_(''));
-
-  if (!to) return;
   var meta = [get('학교'), get('학년 (2027년 3월 기준)')].filter(String).join(' ');
   var lines = [];
   for (var i = 1; i < heads.length; i++) {
@@ -497,100 +488,6 @@ function resendLastSignup() {
 // 메일 보내기 (나중에 카카오톡 알림도 여기에 붙일 수 있어요)
 function notify_(to, subject, body) {
   MailApp.sendEmail({ to: to, subject: subject, body: body, name: 'SALT Math 알림' });
-}
-
-// ---------- 폰 알림 (텔레그램) ----------
-// 내가 만든 텔레그램 봇이 나에게만 메시지를 보내요. 봇 토큰은 스크립트 속성 TG_TOKEN에, 받을 대화방은 TG_CHAT에만 둬요.
-// 알림에는 숫자와 유입 경로만 담고 이름·연락처 같은 개인정보는 넣지 않아요.
-// 누르면 열릴 관리 페이지 주소는 스크립트 속성 ADMIN_URL에 둬요(없으면 버튼 없이 보내요).
-
-function push_(title, message, click) {
-  var props = PropertiesService.getScriptProperties();
-  var token = props.getProperty('TG_TOKEN'), chat = props.getProperty('TG_CHAT');
-  if (!token || !chat) return false;
-  var body = { chat_id: chat, text: title + '\n' + message, disable_web_page_preview: true };
-  if (click) body.reply_markup = { inline_keyboard: [[{ text: '관리 페이지 열기', url: click }]] };
-  try {
-    var r = tg_(token, 'sendMessage', body);
-    if (!r.ok) console.log('폰 알림 실패: ' + (r.error_code || '') + ' ' + String(r.description || '').slice(0, 200));
-    return !!r.ok;
-  } catch (err) {
-    console.log('폰 알림 실패: ' + String(err).replace(token, '[토큰]'));
-    return false;
-  }
-}
-
-function tg_(token, method, body) {
-  var r = UrlFetchApp.fetch('https://api.telegram.org/bot' + token + '/' + method, {
-    method: 'post', contentType: 'application/json', payload: JSON.stringify(body || {}), muteHttpExceptions: true
-  });
-  return JSON.parse(r.getContentText() || '{}');
-}
-
-function adminUrl_(query) {
-  var u = PropertiesService.getScriptProperties().getProperty('ADMIN_URL');
-  return u ? u + query : null;
-}
-
-// 5분마다 자동 실행: 누적 방문 수가 늘었으면 몇 명이 어디서 왔는지 폰으로 알려요.
-function checkVisits() {
-  var props = PropertiesService.getScriptProperties();
-  var token = props.getProperty('GC_TOKEN');
-  if (!token || !props.getProperty('TG_TOKEN') || !props.getProperty('TG_CHAT')) return;
-  var total = Number(gcGet_(token, '/stats/total', { start: GC_SINCE }).total) || 0;
-  var last = props.getProperty('GC_LAST_TOTAL');
-  var refs = gcGet_(token, '/stats/toprefs', { start: GC_SINCE, limit: 30 }).stats || [];
-  var now = {};
-  refs.forEach(function (s) { var k = refLabel_(s.name); now[k] = (now[k] || 0) + (Number(s.count) || 0); });
-  var prev = JSON.parse(props.getProperty('GC_LAST_REFS') || '{}');
-  props.setProperty('GC_LAST_TOTAL', String(total));
-  props.setProperty('GC_LAST_REFS', JSON.stringify(now));
-  if (last === null || total <= Number(last)) return; // 처음엔 기준 숫자만 저장해요
-
-  var parts = Object.keys(now)
-    .map(function (k) { return { k: k, d: now[k] - (prev[k] || 0) }; })
-    .filter(function (x) { return x.d > 0; })
-    .sort(function (a, b) { return b.d - a.d; })
-    .map(function (x) { return x.k + ' ' + x.d; });
-  var midnight = Utilities.parseDate(todayISO_(), TZ, 'yyyy-MM-dd').getTime();
-  var today = Number(gcGet_(token, '/stats/total', { start: Utilities.formatDate(new Date(midnight), 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'") }).total) || 0;
-  push_('SALT Math 새 방문 ' + (total - Number(last)) + '명',
-    '오늘 ' + today + '명 · 누적 ' + total + '명' + (parts.length ? '\n' + parts.join(' · ') : ''), adminUrl_('?view=visits'));
-}
-
-function refLabel_(name) {
-  name = String(name || '').trim();
-  if (!name || name === '(unknown)') return '직접 방문';
-  if (name === 'offline') return '전단지 QR';
-  if (name === 'ig') return '인스타그램';
-  return name;
-}
-
-// 폰 알림 켜기: TG_TOKEN을 넣고 내 봇에게 아무 메시지나 보낸 뒤, 편집기에서 한 번 실행해요.
-// 방금 봇에게 말을 건 대화방을 알림 받을 곳으로 저장하고, 5분마다 방문을 확인하는 자동 실행을 켜요.
-function setupPush() {
-  var props = PropertiesService.getScriptProperties();
-  var token = props.getProperty('TG_TOKEN');
-  if (!token) { Logger.log('먼저 스크립트 속성에 TG_TOKEN(봇 토큰)을 넣어 주세요.'); return; }
-  var up = tg_(token, 'getUpdates', { allowed_updates: ['message'] });
-  if (!up.ok) { Logger.log('봇 토큰이 맞지 않아요: ' + (up.description || '')); return; }
-  var chats = (up.result || []).map(function (u) { return u.message && u.message.chat; })
-    .filter(function (c) { return c && c.type === 'private'; });
-  if (!chats.length) { Logger.log('봇에게 아직 메시지가 없어요. 텔레그램에서 봇에게 아무 말이나 보낸 뒤 다시 실행해 주세요.'); return; }
-  props.setProperty('TG_CHAT', String(chats[chats.length - 1].id));
-  props.deleteProperty('NTFY_TOPIC');
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (t.getHandlerFunction() === 'checkVisits') ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('checkVisits').timeBased().everyMinutes(5).create();
-  props.deleteProperty('GC_LAST_TOTAL');
-  checkVisits(); // 지금 숫자를 기준으로 저장
-  Logger.log(push_('SALT Math 알림 연결 완료', '새 신청과 새 방문을 여기로 알려 드릴게요.', adminUrl_('')) ? '연결했어요. 텔레그램을 확인해 주세요.' : '알림을 보내지 못했어요. 로그를 확인해 주세요.');
-}
-
-// 폰 알림 시험
-function testPush() {
-  Logger.log(push_('SALT Math 알림 시험', '폰 알림이 잘 와요.', adminUrl_('')) ? '보냈어요.' : '보내지 못했어요. 로그를 확인해 주세요.');
 }
 
 // ---------- 도우미 ----------
