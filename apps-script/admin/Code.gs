@@ -56,9 +56,12 @@ function saveToken(token) {
   try {
     gcGet_(token, '/stats/total', { start: hourIso_(Date.now() - 86400000) });
   } catch (err) {
+    // 원인을 실행 기록에 남겨요 (토큰은 남기지 않아요)
+    console.log('saveToken 확인 실패: status=' + (err.gcStatus || '-') + ' body=' + (err.gcBody || '') +
+      ' error=' + String(err && err.message || err).replace(/Bearer\s+\S+/g, 'Bearer ***').slice(0, 300));
     var msg = err.gcStatus === 401 ? '토큰이 맞지 않아요.'
       : err.gcStatus === 403 ? '이 토큰에는 통계 읽기 권한이 없어요.'
-      : '확인하지 못했어요. 잠시 뒤 다시 해 주세요.';
+      : '확인하지 못했어요 (' + (err.gcStatus ? '응답 ' + err.gcStatus : '연결 오류') + '). 잠시 뒤 다시 해 주세요.';
     return { ok: false, msg: msg };
   }
   PropertiesService.getScriptProperties().setProperty('GC_TOKEN', token);
@@ -77,6 +80,7 @@ function gcGet_(token, path, params) {
   if (code !== 200) {
     var e = new Error('GoatCounter ' + code);
     e.gcStatus = code;
+    e.gcBody = String(r.getContentText() || '').slice(0, 200);
     throw e;
   }
   return JSON.parse(r.getContentText());
