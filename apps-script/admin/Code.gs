@@ -69,6 +69,12 @@ function saveToken(token) {
   return { ok: true };
 }
 
+// 처음 한 번: 편집기에서 이 함수를 실행해 '외부 서비스 연결' 권한을 승인해요. GoatCounter 첫 화면만 열어 봐요.
+function authorize() {
+  var code = UrlFetchApp.fetch('https://saltmath.goatcounter.com/', { muteHttpExceptions: true, followRedirects: false }).getResponseCode();
+  console.log('GoatCounter 연결 확인: ' + code);
+}
+
 function gcGet_(token, path, params) {
   var qs = Object.keys(params || {}).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
   var r = UrlFetchApp.fetch(GC_BASE + path + (qs ? '?' + qs : ''), {
