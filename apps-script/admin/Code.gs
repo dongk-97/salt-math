@@ -144,7 +144,9 @@ function gcLoad_(token) {
   if (!okCount && firstErr) throw firstErr;
 
   // 날짜별 (최근 30일, 첫 방문 전의 빈 날은 빼되 최소 7일은 보여 줘요)
-  var days = (tot.stats || []).map(function (s) { return { day: String(s.day || ''), n: Number(s.daily) || 0 }; }).slice(-30);
+  var todayKey = Utilities.formatDate(new Date(now), TZ, 'yyyy-MM-dd'); // GoatCounter가 내일 날짜(0명)까지 붙여 보내서 오늘까지만 써요
+  var days = (tot.stats || []).map(function (s) { return { day: String(s.day || ''), n: Number(s.daily) || 0 }; })
+    .filter(function (d) { return d.day <= todayKey; }).slice(-30);
   var first = 0;
   while (first < days.length - 7 && days[first].n === 0) first++;
   days = days.slice(first);

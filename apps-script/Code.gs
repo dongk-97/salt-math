@@ -318,9 +318,10 @@ function visits_() {
     var hour = Math.floor((now - 8 * 86400000) / 3600000) * 3600000;
     var week = gcGet_(token, '/stats/total', { start: Utilities.formatDate(new Date(hour), 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'") });
     var whole = gcGet_(token, '/stats/total', { start: GC_SINCE });
+    var today = todayISO_(); // GoatCounter가 내일 날짜(0명)까지 붙여 보내서 오늘까지만 써요
     var days = (week.stats || [])
       .map(function (s) { return { date: String(s.day || ''), count: Number(s.daily) || 0 }; })
-      .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d.date); })
+      .filter(function (d) { return /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.date <= today; })
       .slice(-7);
     return { total: Number(whole.total) || 0, days: days };
   } catch (err) {
