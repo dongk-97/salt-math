@@ -1,24 +1,154 @@
-// SALT Math 관리 페이지: 신청 학생과 참석 예정을 나만 볼 수 있게 보여줘요.
+// SALT Math 관리 페이지: 신청 학생·참석 예정(신청)과 홈페이지 방문 기록(방문)을 나만 볼 수 있게 보여줘요.
 // 배포: 웹 앱 · 다음 사용자 인증 정보로 실행 '나' · 액세스 권한 '나만'. 다른 사람이 볼 수 있게 바꾸지 마세요.
 // 시트는 읽기 전용 권한(Sheets API)으로만 읽어요. 시트 ID는 프로젝트 설정 > 스크립트 속성의 SHEET_ID에 넣어요.
+// 방문 기록은 GoatCounter API(통계 읽기 전용 토큰)로 읽어요. 토큰은 스크립트 속성 GC_TOKEN에만 저장되고 브라우저로는 나가지 않아요.
 
 var TZ = 'Asia/Seoul';
 var FIRST_STUDY = '2027-01-03';
+var GC_BASE = 'https://saltmath.goatcounter.com/api/v0';
+var GC_SINCE = '2026-12-01T00:00:00Z';   // 홈페이지를 연 달부터 '전체'로 셈
 
-function doGet() {
+function isOwner_() {
   // 구글이 '나만'으로 막는 것에 더해, 여는 사람이 이 스크립트의 주인인지 한 번 더 확인해요.
   var owner = Session.getEffectiveUser().getEmail();
   var viewer = Session.getActiveUser().getEmail();
-  if (!owner || !viewer || viewer !== owner) {
+  return !!owner && !!viewer && viewer === owner;
+}
+
+function doGet(e) {
+  if (!isOwner_()) {
     return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">이 페이지를 볼 권한이 없어요.</p>')
       .setTitle('SALT Math');
   }
-  var t = HtmlService.createTemplateFromFile('Index');
-  t.d = load_();
+  var visits = !!(e && e.parameter && e.parameter.view === 'visits');
+  var t = HtmlService.createTemplateFromFile(visits ? 'Visits' : 'Index');
+  t.u = ScriptApp.getService().getUrl();
+  if (visits) t.v = visits_(); else t.d = load_();
   return t.evaluate()
-    .setTitle('SALT Math 관리')
+    .setTitle(visits ? 'SALT Math 방문' : 'SALT Math 관리')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
+
+// ---------- 방문 기록 (GoatCounter) ----------
+
+function visits_() {
+  var token = PropertiesService.getScriptProperties().getProperty('GC_TOKEN');
+  if (!token) return { needToken: true };
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('gc_visits');
+  if (hit) return JSON.parse(hit);
+  var v;
+  try {
+    v = gcLoad_(token);
+  } catch (err) {
+    if (err.gcStatus === 401 || err.gcStatus === 403) return { needToken: true, bad: true };
+    return { error: true };
+  }
+  cache.put('gc_visits', JSON.stringify(v), 300);   // 5분 동안은 다시 묻지 않아요
+  return v;
+}
+
+// 페이지의 토큰 입력칸에서 불러요. 주인만, 통계를 실제로 읽을 수 있는 토큰만 저장해요.
+function saveToken(token) {
+  if (!isOwner_()) throw new Error('권한이 없어요.');
+  token = String(token || '').trim();
+  if (!/^[\x21-\x7e]{10,300}$/.test(token)) return { ok: false, msg: '토큰 형식이 맞지 않아요. 복사한 값을 다시 확인해 주세요.' };
+  try {
+    gcGet_(token, '/stats/total', { start: hourIso_(Date.now() - 86400000) });
+  } catch (err) {
+    var msg = err.gcStatus === 401 ? '토큰이 맞지 않아요.'
+      : err.gcStatus === 403 ? '이 토큰에는 통계 읽기 권한이 없어요.'
+      : '확인하지 못했어요. 잠시 뒤 다시 해 주세요.';
+    return { ok: false, msg: msg };
+  }
+  PropertiesService.getScriptProperties().setProperty('GC_TOKEN', token);
+  CacheService.getScriptCache().remove('gc_visits');
+  return { ok: true };
+}
+
+function gcGet_(token, path, params) {
+  var qs = Object.keys(params || {}).map(function (k) { return k + '=' + encodeURIComponent(params[k]); }).join('&');
+  var r = UrlFetchApp.fetch(GC_BASE + path + (qs ? '?' + qs : ''), {
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    muteHttpExceptions: true,
+    followRedirects: false
+  });
+  var code = r.getResponseCode();
+  if (code !== 200) {
+    var e = new Error('GoatCounter ' + code);
+    e.gcStatus = code;
+    throw e;
+  }
+  return JSON.parse(r.getContentText());
+}
+
+function hourIso_(ms) {
+  return Utilities.formatDate(new Date(Math.floor(ms / 3600000) * 3600000), 'UTC', "yyyy-MM-dd'T'HH:00:00'Z'");
+}
+
+function gcLoad_(token) {
+  var now = Date.now();
+  var all = { start: GC_SINCE };
+  var tot = gcGet_(token, '/stats/total', { start: hourIso_(now - 30 * 86400000) });
+  var whole = gcGet_(token, '/stats/total', all);
+  var refs = gcGet_(token, '/stats/toprefs', { start: GC_SINCE, limit: 8 });
+  var sizes = gcGet_(token, '/stats/sizes', { start: GC_SINCE, limit: 6 });
+  var hits = gcGet_(token, '/stats/hits', { start: GC_SINCE, limit: 8 });
+
+  // 날짜별 (최근 30일, 첫 방문 전의 빈 날은 빼되 최소 7일은 보여 줘요)
+  var days = (tot.stats || []).map(function (s) { return { day: String(s.day || ''), n: Number(s.daily) || 0 }; }).slice(-30);
+  var first = 0;
+  while (first < days.length - 7 && days[first].n === 0) first++;
+  days = days.slice(first);
+  var max = days.reduce(function (m, d) { return Math.max(m, d.n); }, 0);
+  var sum = function (arr) { return arr.reduce(function (a, d) { return a + d.n; }, 0); };
+  days.forEach(function (d, i) {
+    var p = d.day.split('-');
+    d.label = p.length === 3 ? (+p[1]) + '/' + (+p[2]) : d.day;
+    d.h = max ? Math.max(2, Math.round(d.n / max * 100)) : 2;
+    d.tick = i === 0 || i === days.length - 1 || (days.length - 1 - i) % 7 === 0;
+  });
+
+  var bars = function (list, nameOf) {
+    var top = list.reduce(function (m, s) { return Math.max(m, Number(s.count) || 0); }, 0);
+    return list.map(function (s) {
+      var n = Number(s.count) || 0;
+      return { name: nameOf(s), n: n, w: top ? Math.max(3, Math.round(n / top * 100)) : 3 };
+    });
+  };
+
+  return {
+    updated: Utilities.formatDate(new Date(now), TZ, 'M월 d일 HH:mm'),
+    today: days.length ? days[days.length - 1].n : 0,
+    week: sum(days.slice(-7)),
+    month: sum(days),
+    all: Number(whole.total) || 0,
+    days: days,
+    max: max,
+    refs: bars(refs.stats || [], refName_),
+    sizes: bars(sizes.stats || [], sizeName_),
+    pages: bars(hits.hits || [], function (h) { return h.path === '/' ? '홈 (첫 화면)' : String(h.path || ''); })
+  };
+}
+
+function refName_(s) {
+  var name = String(s.name || '').trim();
+  if (!name || name === '(unknown)') return '직접 방문 (주소 입력·즐겨찾기)';
+  if (name === 'offline') return '전단지 QR (offline)';
+  return name;
+}
+
+function sizeName_(s) {
+  var name = String(s.name || s.id || '');
+  if (/larger than HD/i.test(name)) return '큰 모니터';
+  if (/Computer monitors/i.test(name)) return '컴퓨터';
+  if (/Tablets/i.test(name)) return '태블릿·작은 노트북';
+  if (/Large phones/i.test(name)) return '큰 휴대폰·작은 태블릿';
+  if (/Phone/i.test(name)) return '휴대폰';
+  return name && name !== '(unknown)' ? name : '알 수 없음';
+}
+
+// ---------- 신청 ----------
 
 function load_() {
   var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');

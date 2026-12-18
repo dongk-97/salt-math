@@ -12,6 +12,9 @@ header { display: flex; justify-content: space-between; align-items: flex-end; g
 h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
 h1 span { background: linear-gradient(transparent 58%, var(--hl) 58%, var(--hl) 92%, transparent 92%); padding: 0 2px; }
 .muted { color: var(--gray); font-size: 13px; }
+.tabs { display: flex; gap: 6px; margin: 14px 0 4px; }
+.tabs a { flex: 1; text-align: center; padding: 9px 0; border-radius: 12px; text-decoration: none; color: var(--gray); background: #fff; border: 1px solid var(--line); font-weight: 600; }
+.tabs a.on { color: #fff; background: var(--blue); border-color: var(--blue); }
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 16px 0 6px; }
 .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
 .stat b { display: block; font-size: 24px; line-height: 1.2; margin-top: 2px; }
@@ -45,6 +48,7 @@ footer a { color: var(--blue); }
     <h1><span>SALT Math</span> 관리</h1>
     <span class="muted"><?= d.updated ?> 기준</span>
   </header>
+  <nav class="tabs"><a class="on" href="<?= u ?>">신청</a><a href="<?= u ?>?view=visits">방문</a></nav>
 
   <div class="stats">
     <div class="stat"><span class="muted">신청 학생</span><b><?= d.students.length ?>명</b></div>
